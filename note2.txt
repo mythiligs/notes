@@ -1,0 +1,215 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>add two numbers</title>
+</head>
+<body>
+<input type="text" id="num1" placeholder="1st num">
+<input type="text" id="num2" placeholder="2nd num">
+<input type="button" value="submit" onclick="addnum()">
+<p id="res"></p>
+<script>
+function addnum(){
+	var a=parseInt(document.getElementById("num1").value);
+	var b=parseInt(document.getElementById("num2").value);
+	var sum=a+b;
+	document.getElementById("res").innerHTML=sum;
+}
+function f2()
+{
+	var ob=new XMLHttpRequest();
+	ob.onreadystatechange=function()
+	{
+		if(this.readystate==4 && this.status==200)
+			{
+			document.getElementBtId("res").innerHTML=this.responseText;
+			}
+	};
+	ob.open("GET","list.jsp",true);
+	ob.send();
+	}
+ 
+</script>
+</body>
+</html>
+
+.......................
+
+
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+<%String msg ="";
+if(request.getAttribute("msg")!=null){
+	msg =(String)request.getAttribute("msg");
+}
+%>
+<%=msg %>
+	<form action="LoginServlet" method="post">
+		<div>enter username<input type="text" name='a1' value=''/></div>
+		<div>enter password<input type="password" name='a2' value=''/></div>
+		<div><input type="submit" value='Login'/></div>
+	</form>
+</body>
+</html>
+
+package p4;
+ 
+import java.io.IOException;
+ 
+import javax.servlet.RequestDispatcher;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+ 
+/**
+* Servlet implementation class LoginServlet
+*/
+ 
+public class LoginServlet extends HttpServlet {
+	private static final long serialVersionUID = 1L;
+       
+    /**
+     * @see HttpServlet#HttpServlet()
+     */
+    public LoginServlet() {
+        super();
+        // TODO Auto-generated constructor stub
+    }
+ 
+	/**
+	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
+	 */
+	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		// TODO Auto-generated method stub
+		response.getWriter().append("Served at: ").append(request.getContextPath());
+	}
+ 
+	/**
+	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
+	 */
+	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		String page = "login1.jsp";
+		String msg = "Invalid User";
+		try {
+			String uname = request.getParameter("a1");
+			String pword = request.getParameter("a2");
+			if(uname.equals("admin")&& pword.equals("admin@123")) {
+				page="home.jsp";
+				msg="Login Successful";
+				HttpSession session  = request.getSession();
+				session.setAttribute("uname", uname);
+			}
+			else {
+				HttpSession session  = request.getSession();
+				session.invalidate();
+			}
+			RequestDispatcher rs = request.getRequestDispatcher(page);
+			request.setAttribute("msg", msg);
+			rs.forward(request, response);
+		} catch (Exception e) {
+			
+		}
+	}
+ 
+}
+ 
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+<%=request.getAttribute("msg") %>
+<%=session.getAttribute("uname") %>
+</body>
+</html>
+
+....................................
+package p3;
+ 
+import java.io.IOException;
+import java.io.PrintWriter;
+ 
+import javax.servlet.AsyncContext;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+ 
+/**
+* Servlet implementation class Asynchronousservlet
+*/
+ 
+public class Asynchronousservlet extends HttpServlet {
+	private static final long serialVersionUID = 1L;
+       
+    /**
+     * @see HttpServlet#HttpServlet()
+     */
+    public Asynchronousservlet() {
+        super();
+        // TODO Auto-generated constructor stub
+    }
+ 
+	/**
+	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
+	 */
+	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		// TODO Auto-generated method stub
+		//response.getWriter().append("Served at: ").append(request.getContextPath());
+		response.setContentType("text/html");
+		PrintWriter out=response.getWriter();
+		AsyncContext asy=request.startAsync();
+		out.print("<html><body><h1>asynchrnous progress bar</h1>");
+		out.print("<progress id='a1'max='100'>");
+		asy.start(()->
+		{
+			out.println(Thread.currentThread().getName());
+			int i=0;
+			while(i<=100) {
+				out.print("<script> document.getElementById('a1').value=\""+i++ +" \"</script>");
+				out.flush();
+				try {
+					Thread.sleep(100);
+				}
+				catch (Exception e) {
+					
+				}
+			}
+		});out.print("</body></html>");
+	}
+ 
+	/**
+	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
+	 */
+	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		// TODO Auto-generated method stub
+		doGet(request, response);
+	}
+ 
+}
+ 
+ 
+<servlet>
+  	<servlet-name>Asynchronousservlet</servlet-name>
+  	<display-name>Asynchronousservlet</display-name>
+  	<description></description>
+  	<servlet-class>p3.Asynchronousservlet</servlet-class>
+  	 <async-supported>true</async-supported>
+  </servlet>
+ 
